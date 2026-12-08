@@ -1,0 +1,17 @@
+# Original course datasets and local raw data
+DM_2026_Dataset/
+work/data/
+work/report_template/
+work/results/
+work/*.txt
+work/try_models.py
+
+# Downloaded installers and generated archive
+downloads/
+
+# LaTeX auxiliary output and local previews
+实验1_2完成版/build-course-report/
+实验1_2完成版/preview/
+*.aux
+*.log
+*.out

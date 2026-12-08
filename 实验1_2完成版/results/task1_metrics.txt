@@ -1,0 +1,4 @@
+n=600 feature_dim=832 pca_dim=50 explained_variance=0.9768
+ARI=1.0000
+NMI=1.0000
+Silhouette=0.6593

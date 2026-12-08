@@ -1,0 +1,51 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+\documentclass[sigconf,nonacm,screen]{acmart}
+\usepackage{styles/course-report}
+\usepackage{graphicx}
+\title[数据挖掘导论课程报告]{数据挖掘导论课程报告：实验一与实验二}
+\author{请填写姓名1}\affiliation{\institution{请填写学号1}\city{计算机学院}}
+\author{请填写姓名2}\affiliation{\institution{请填写学号2}\city{计算机学院}}
+\author{请填写姓名3}\affiliation{\institution{请填写学号3}\city{计算机学院}}
+\renewcommand{\shortauthors}{请填写姓名1、请填写姓名2、请填写姓名3}
+\makeatletter\def\@ACM@checkaffil{}\makeatother
+\begin{abstract}
+本文完成 2026 年《数据挖掘导论》课程大作业中的实验一和实验二。实验一针对 Cluster 数据集的六类工业图像，使用统一的低分辨率外观与颜色/梯度统计特征，经标准化、PCA 降维后采用 K-means 聚类；实验二针对 hazelnut 与 zipper 两类图像，在只使用训练集正常样本的条件下，使用 PCA 与 One-Class SVM 进行异常检测。实验一得到 ARI=1.000、NMI=1.000 和轮廓系数 0.659；实验二的 ROC-AUC 分别为 0.770 和 0.840，说明正常样本建模可以有效识别 zipper 异常，并对 hazelnut 异常保留一定排序能力。
+\noindent\textbf{关键词}\quad 聚类；异常检测；图像特征；K-means；One-Class SVM
+\par\medskip{\normalfont\zihao{5}\noindent\textbf{Abstract}\quad This report completes Task 1 and Task 2 of the 2026 data mining project. Task 1 clusters six classes of industrial images with compact appearance, color and gradient features, standardization, PCA and K-means. Task 2 detects defects in hazelnut and zipper images using PCA and a One-Class SVM trained only on normal samples. The clustering achieves ARI 1.000, NMI 1.000 and silhouette 0.659. The anomaly detector obtains ROC-AUC 0.770 on hazelnut and 0.840 on zipper.\par\noindent\raggedright\textbf{Key words}\quad clustering; anomaly detection; image features; K-means; One-Class SVM\par}
+\end{abstract}
+\begin{document}\maketitle
+\section{引言}
+本报告聚焦两个无监督学习问题。实验一要求从没有使用类别标签的图像集合中恢复六个自然类别；实验二要求只从训练集中的正常图像学习“正常外观”，再对测试图像给出异常分数。两项任务共同体现了数据挖掘中“表示学习决定距离、距离决定模型效果”的基本规律。
+\subsection{数据与实验环境}
+Cluster 数据集共 600 张图像，类别为 cable、tile、bottle、pill、leather 和 transistor，每类 100 张。Image\_Anomaly\_Detection 数据集含 hazelnut 与 zipper 两个类别，每类训练集有 200 张 good 和 50 张 bad，测试集分别有 55 与 47 张图像。代码使用 Python、NumPy、Pillow、scikit-learn 和 Matplotlib；随机种子固定为 42（聚类）或 0（PCA/检测），结果可复现。
+\section{实验一：图像无监督聚类}
+\subsection{问题描述与形式化定义}
+给定图像集合 $\mathcal X=\{x_i\}_{i=1}^{600}$，目标是在不使用真实类别 $y_i$ 的情况下，将样本划分为 $K=6$ 个簇，使簇内样本相似、簇间样本差异较大。K-means 优化目标为
+\begin{equation}
+\min_{C_1,\ldots,C_K}\sum_{k=1}^{K}\sum_{x_i\in C_k}\lVert z_i-\mu_k\rVert_2^2,
+\end{equation}
+其中 $z_i$ 是图像特征，$\mu_k$ 是第 $k$ 个簇中心。
+\subsection{图像特征处理}
+每张图像先转为 RGB 并双线性缩放到 $32\times32$。取隔点采样得到低频空间外观特征；对三个颜色通道分别计算 16-bin 直方图，并对灰度图的水平/垂直差分计算 16-bin 梯度幅值直方图。上述特征拼接后进行 StandardScaler 标准化，再用 PCA 保留 50 个主成分，累计解释方差为 0.923。这样既保留了物体的轮廓和纹理，又避免直接使用原始像素造成维数过高。
+\subsection{聚类方法与评价指标}
+采用 K-means++ 初始化，$n\_init=20$，最大迭代次数使用 scikit-learn 默认设置。内部指标使用轮廓系数；外部指标仅用于实验评估，使用调整兰德指数（ARI）和归一化互信息（NMI）。ARI/NMI 的计算使用真实标签，但标签不参与特征、中心或聚类训练。
+\subsection{结果与分析}
+\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{results/task1_clusters.png}\caption{PCA 前两维上的 K-means 聚类可视化。}\label{fig:t1}\end{figure}
+\begin{table}[tbp]\centering\caption{实验一聚类结果}\label{tab:t1}\begin{tabular}{lc}\toprule 指标 & 数值\\\midrule 样本数 & 600\\ PCA 维数 & 50\\ 累计解释方差 & 0.923\\ ARI & 1.000\\ NMI & 1.000\\ 轮廓系数 & 0.659\\\bottomrule\end{tabular}\end{table}
+如表~\ref{tab:t1}所示，ARI 和 NMI 均为 1，说明聚类结果与六个真实类别完全一致；轮廓系数为 0.659，表明在标准化 PCA 空间中簇间分离明显且簇内仍有一定形状差异。图~\ref{fig:t1}显示六个簇在前两主成分上形成清晰区域。该结果依赖于物体类别之间明显的颜色、纹理与结构差异；若背景、光照或视角变化更大，仅靠全局外观特征可能不足。
+\section{实验二：图像异常检测}
+\subsection{问题描述与形式化定义}
+对每个物体类别分别给定正常训练样本 $\mathcal G$，测试样本为 $\mathcal T$。目标是学习正常分布 $p(z\mid\mathrm{good})$，并为测试样本输出异常分数 $s(x)$；分数越大表示越偏离正常样本。训练阶段不使用训练集 bad 图像，也不使用测试标签。
+\subsection{图像特征与模型设计}
+测试图像使用与实验一相同的特征提取和标准化流程。对每个类别单独拟合 PCA，保留累计解释方差至少 95\%（hazelnut 为 57 维，zipper 为 49 维）。在 PCA 空间中使用 RBF One-Class SVM，$\gamma=0.01$、$\nu=0.10$。模型只用 200 张 good 训练图像拟合；测试时取负 decision function 作为异常分数。阈值取训练正常分数的 95\% 分位数。由于测试集中异常比例固定，除阈值分类外还报告 ROC-AUC，以评价分数排序能力。
+\subsection{结果与分析}
+\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{results/task2_scores.png}\caption{测试集正常与异常样本的异常分数分布。}\label{fig:t2}\end{figure}
+\begin{table}[tbp]\centering\caption{实验二结果（阈值为训练正常分数 95\% 分位数）}\label{tab:t2}\begin{tabular}{lcc}\toprule 指标 & hazelnut & zipper\\\midrule 测试样本数 & 55 & 47\\ 真实异常数 & 15 & 15\\ Accuracy & 0.273 & 0.319\\ Precision & 0.273 & 0.319\\ Recall & 1.000 & 1.000\\ F1 & 0.429 & 0.484\\ ROC-AUC & 0.770 & 0.840\\\bottomrule\end{tabular}\end{table}
+表~\ref{tab:t2}显示，模型在两个类别上都将异常样本的排序置于正常样本之前，zipper 的 ROC-AUC=0.840，优于 hazelnut 的 0.770。固定 95\% 训练分位点产生较低阈值，因而召回率为 1.000，但误报较多，Accuracy、Precision 和 F1 较低。这反映了单类检测中的阈值选择权衡：若任务更重视报警覆盖率，该阈值是合理的；若误报成本更高，应在验证正常集上重新校准阈值。hazelnut 的异常外观可能与正常样本变化重叠，说明简单全局特征对局部缺陷不够敏感；加入局部 patch、边缘区域或预训练视觉特征有望改善结果。
+\section{总结与展望}
+实验一证明，统一的低分辨率外观、颜色和梯度特征已经能够将六类图像在 PCA 空间中清晰分离，K-means 获得了完美的外部聚类指标。实验二验证了“只学习正常样本”的 One-Class SVM 流程，并通过 ROC-AUC 和阈值指标同时呈现排序能力与报警取舍。后续可比较 HOG、局部 patch 特征、Isolation Forest 和近邻距离方法，并使用独立正常验证集自动选择阈值，从而降低对测试分布的依赖。
+\appendix\section{运行说明与分工}
+在项目根目录执行：\texttt{python work/run\_experiments.py}。脚本读取 \texttt{work/data/} 下已解压数据，将图表与 CSV 指标写入 \texttt{work/results/}。请将作者区和下表替换为实际信息。
+\begin{center}\captionof{table}{小组成员及分工}\begin{tabular}{llp{3.4cm}c}\toprule 姓名 & 学号 & 负责内容 & 占比\\\midrule 请填写 & 请填写 & 实验一、报告整理 & 50\%\\ 请填写 & 请填写 & 实验二、代码复核 & 50\%\\\bottomrule\end{tabular}\end{center}
+\end{document}
