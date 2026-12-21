@@ -1,0 +1,68 @@
+\section{任务三\quad 二氧化碳浓度预测}
+\label{sec:task3}
+
+\subsection{问题描述与定义}
+\label{sec:task3-problem}
+课程提供的 Weather 数据来自德国某气象站，覆盖 2020 年 1 月至 7 月初。每隔 10 分钟记录 21 项气象指标，数据共 26,200 条。设时刻 $t$ 的指标向量为 $\boldsymbol{x}_t\in\mathbb{R}^{21}$，第 $c$ 项为 CO$_2$ 浓度（ppm）。截至时刻 $t$ 的输入矩阵为
+\begin{equation}
+  \boldsymbol{X}_t
+    = [\boldsymbol{x}_{t-11},\ldots,\boldsymbol{x}_t]^\top
+      \in\mathbb{R}^{12\times 21}.
+  \label{eq:task3-window}
+\end{equation}
+输入保留全部指标及历史 CO$_2$ 浓度。预测目标为 10 分钟后的浓度 $y_{t+1}=x_{t+1,c}$。
+
+\subsection{数据预处理与划分}
+\label{sec:task3-preprocess}
+按时间排序后移除 1 条完全重复的记录。风速、最大光合有效辐射和 CO$_2$ 分别出现 1、10 和 34 个 \texttt{-9999}，统一视为缺失。数据还有一处 100 分钟的采样间隔。滑窗每次移动一条记录，保留相邻时点均相隔 10 分钟且输入与目标完整的样本，其中包括从最后一个输入到目标的间隔。共排除 134 个候选窗口。
+
+以去重后记录的 80\% 位置（2020 年 5 月 25 日 13:20）为分界，按目标时间得到 20,876 个训练窗口和 5,177 个测试窗口。每项指标使用分界前的完整记录估计均值 $\mu_j$ 和标准差 $\sigma_j$，变换为 $(x_{t,j}-\mu_j)/\sigma_j$。各滞后时点共享同一指标的标准化参数。测试按时间滚动，每次预测使用预测时点之前的实测历史。
+
+\subsection{方法}
+\label{sec:task3-method}
+持续性基线使用窗口末尾的 CO$_2$ 浓度作为预测，即 $\hat y_{t+1}=x_{t,c}$。岭回归将标准化窗口按时间顺序展开为 $\boldsymbol{z}_t\in\mathbb{R}^{252}$，以 $b+\boldsymbol{w}^\top\boldsymbol{z}_t$ 预测浓度，最小化
+\begin{equation}
+  \sum_{t\in\mathcal{T}_{\mathrm{tr}}}
+    (y_{t+1}-b-\boldsymbol{w}^\top\boldsymbol{z}_t)^2
+    +\alpha\lVert\boldsymbol{w}\rVert_2^2 .
+  \label{eq:task3-ridge}
+\end{equation}
+$\mathcal{T}_{\mathrm{tr}}$ 为训练窗口的末尾时点集合。相邻时点的指标往往相关，$L_2$ 惩罚可限制回归系数的幅度。实验固定 $\alpha=1.0$，使用 Python 3.13.5 和 scikit-learn 1.8.0。
+
+\subsection{实验结果分析}
+\label{sec:task3-result}
+用平均绝对误差（MAE）和均方根误差（RMSE）比较同一批测试样本上的两种方法。两项指标均以 ppm 为单位，其中 RMSE 对较大误差更敏感。表~\ref{tab:task3-metrics} 中，岭回归的 MAE 和 RMSE 分别比基线低 2.44\% 和 3.97\%。
+
+\begin{table}[htbp]
+  \caption{测试集单步预测误差（ppm）}
+  \label{tab:task3-metrics}
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    方法 & MAE & RMSE\\
+    \midrule
+    持续性基线 & 1.8827 & 3.4037\\
+    岭回归 & \textbf{1.8367} & \textbf{3.2684}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+图~\ref{fig:task3-forecast} 显示测试集开始后 48 小时的预测与实测曲线。平稳区间的两条预测曲线贴近实测值，短时陡变仍带来较明显的误差。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task3_forecast.pdf}
+  \caption{测试集起始 48 小时的单步预测}
+  \Description{实测、持续性基线和岭回归的 CO2 浓度曲线。}
+  \label{fig:task3-forecast}
+\end{figure}
+
+按实测 10 分钟变化幅度 $d_t=|y_{t+1}-x_{t,c}|$ 对误差作事后分组（图~\ref{fig:task3-change}）。在 $d_t\leq1$ ppm 的 3,027 个时点（占 58.5\%），基线 MAE 为 0.423 ppm，低于岭回归的 0.615 ppm。在 $d_t>5$ ppm 的 538 个时点，岭回归把 MAE 从 8.685 降至 8.107 ppm。后组贡献了基线平方误差总和的 80.7\%，说明快速变化时点对整体 RMSE 影响较大。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task3_error_by_change.pdf}
+  \caption{按实测浓度变化幅度分组的测试 MAE}
+  \Description{三组分别对应不超过 1 ppm、大于 1 且不超过 5 ppm，以及大于 5 ppm。}
+  \label{fig:task3-change}
+\end{figure}
+
+以上结果适用于该站点连续观测下的滚动单步预测。评价覆盖本次时间切分中历史输入完整的窗口，跨站点和多步预测仍需单独验证。

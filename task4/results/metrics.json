@@ -1,0 +1,81 @@
+{
+  "data": {
+    "train_normal_rows": 1839,
+    "train_unique_feature_vectors": 1782,
+    "test_rows": 1933,
+    "test_normal_rows": 1839,
+    "test_disease_rows": 94,
+    "test_disease_fraction": 0.04862907397827212,
+    "test_rows_matching_train_features": 56,
+    "features": [
+      "feature_1",
+      "feature_2",
+      "feature_3",
+      "feature_4",
+      "feature_5",
+      "feature_6"
+    ]
+  },
+  "protocol": {
+    "seed": 42,
+    "scaling": "median and interquartile range",
+    "normal_fit_rows": 1470,
+    "normal_calibration_rows": 369,
+    "calibration_group_fraction": 0.2,
+    "normal_false_alarm_target": 0.05,
+    "knn_neighbors": 15,
+    "isolation_forest_trees": 300,
+    "isolation_forest_samples_per_tree": 256
+  },
+  "models": {
+    "knn": {
+      "threshold": 2.8011571908574022,
+      "calibration_false_positive_rate": 0.04878048780487805,
+      "test_metrics": {
+        "auroc": 0.9790820635636851,
+        "average_precision": 0.8186901501390222,
+        "precision": 0.5432098765432098,
+        "recall": 0.9361702127659575,
+        "f1": 0.6875,
+        "false_positive_rate": 0.04023926046764546,
+        "confusion": {
+          "tn": 1765,
+          "fp": 74,
+          "fn": 6,
+          "tp": 88
+        }
+      }
+    },
+    "isolation_forest": {
+      "threshold": 0.5536425531465409,
+      "calibration_false_positive_rate": 0.04878048780487805,
+      "test_metrics": {
+        "auroc": 0.9805398401073663,
+        "average_precision": 0.8042909037220162,
+        "precision": 0.4731182795698925,
+        "recall": 0.9361702127659575,
+        "f1": 0.6285714285714286,
+        "false_positive_rate": 0.05328983143012507,
+        "confusion": {
+          "tn": 1741,
+          "fp": 98,
+          "fn": 6,
+          "tp": 88
+        }
+      }
+    }
+  },
+  "test_without_train_feature_matches": {
+    "test_rows": 1877,
+    "ranking_metrics": {
+      "knn": {
+        "auroc": 0.9784310449755971,
+        "average_precision": 0.8186904947394099
+      },
+      "isolation_forest": {
+        "auroc": 0.9800300712402,
+        "average_precision": 0.8042961420182757
+      }
+    }
+  }
+}

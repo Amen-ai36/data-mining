@@ -1,0 +1,67 @@
+\section{任务四\quad 甲状腺疾病的无监督判断}
+\label{sec:task4}
+
+\subsection{问题描述与定义}
+\label{sec:task4-problem}
+Thyroid 数据包含 3,772 条记录，每条记录以六维脱敏数值向量 $\boldsymbol{x}\in\mathbb{R}^6$ 表示。给定的训练集有 1,839 条正常记录，测试集包含 1,839 条正常记录和 94 条患病记录。以正常训练数据建立参考分布，用 $s(\boldsymbol{x})$ 衡量待判断样本的异常程度。二元判断为
+\begin{equation}
+  \hat y(\boldsymbol{x})=\mathbf{1}\{s(\boldsymbol{x})>\tau\},
+  \label{eq:task4-decision}
+\end{equation}
+其中 $\mathbf{1}\{\cdot\}$ 为指示函数，$\tau$ 由留出的正常样本确定。分数越大表示样本越偏离已学到的正常模式，测试标签用于评估。
+
+\subsection{数据处理与特征表示}
+\label{sec:task4-feature}
+六项特征均为有限数值。训练数据中第 2 项的四分位距约为 0.069，其余特征约为 0.674 至 1.636。第 4 项和第 6 项的 Pearson 相关系数约为 0.734。不同尺度和特征间的关系使六维联合比较更合适。
+
+在课程的训练集内部将相同特征向量分在同一组。固定随机种子 42，留出约 20\% 的组用于阈值校准，得到 1,470 条拟合记录和 369 条校准记录。逐特征减去拟合记录的中位数，再除以其四分位距，所得向量记作 $\boldsymbol{z}$。校准集与测试集共用这一变换。
+
+\subsection{方法}
+\label{sec:task4-method}
+正常记录在六维空间中可能具有多个局部聚集区。近邻法用到正常参考样本的距离衡量偏离程度，允许参考分布具有非线性形状。令 $\mathcal{N}_{15}(\boldsymbol{z})$ 表示按欧氏距离找到的 15 个最近参考样本的索引，则
+\begin{equation}
+  s_{\mathrm{kNN}}(\boldsymbol{z})
+    = \frac{1}{15}\sum_{j\in\mathcal{N}_{15}(\boldsymbol{z})}
+      \lVert \boldsymbol{z}-\boldsymbol{z}_j\rVert_2 .
+  \label{eq:task4-knn}
+\end{equation}
+对照方法为隔离森林，使用 300 棵树，每棵树随机抽取 256 条拟合记录。经较少随机切分即可隔离的样本具有较高异常分数。两种方法分别取正常校准分数的第 95 百分位数作阈值，采用向上取整的秩。近邻阈值为 2.8012，隔离森林阈值为 0.5536，各自有 18 条校准记录高于阈值（4.88\%）。
+
+\subsection{实验结果分析}
+\label{sec:task4-result}
+测试集中患病比例为 4.86\%。以 ROC--AUC 和平均精确率（AP）评价分数排序，并报告固定阈值处的精确率、召回率和 F1。AP 和精确率反映了在正类较少时误报对判断结果的影响。
+
+\begin{table}[htbp]
+  \centering
+  \caption{给定测试集上的异常检测结果}
+  \label{tab:task4-main}
+  \setlength{\tabcolsep}{3.4pt}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    方法 & ROC--AUC & AP & 精确率 & 召回率 & F1\\
+    \midrule
+    近邻法 & 0.9791 & \textbf{0.8187} & \textbf{0.5432} & 0.9362 & \textbf{0.6875}\\
+    隔离森林 & \textbf{0.9805} & 0.8043 & 0.4731 & 0.9362 & 0.6286\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:task4-main} 与图~\ref{fig:task4-pr} 显示，两种方法的 ROC--AUC 接近，近邻法的 AP 和固定阈值下的 F1 较高。两者均检出 94 个患病样本中的 88 个。近邻法误报 74 个正常样本（4.02\%），少于隔离森林的 98 个（5.33\%）。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task4_precision_recall.pdf}
+  \caption{测试集精确率--召回率曲线}
+  \Description{近邻法和隔离森林的 PR 曲线。实心点对应各自的正常样本校准阈值。}
+  \label{fig:task4-pr}
+\end{figure}
+
+图~\ref{fig:task4-cutoffs} 给出近邻分数超阈比例。若降低阈值，可覆盖更多低分患病样本，同时也会提高正常样本的误报比例。近邻法在当前阈值下的精确率为 54.32\%，异常判断中仍有较多正常样本。
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/task4_score_cutoffs.pdf}
+  \caption{两类测试样本的近邻分数超阈比例}
+  \Description{随阈值增大，正常与患病两组中被标为异常的比例下降。竖虚线标记正常样本校准阈值。}
+  \label{fig:task4-cutoffs}
+\end{figure}
+
+有 56 条测试正常记录的六维特征与训练记录完全相同。保留原划分汇报结果，并在其余 1,877 条测试记录上复算近邻排序指标，ROC--AUC 为 0.9784，AP 为 0.8187。该结论基于给定的六项特征和测试划分。
