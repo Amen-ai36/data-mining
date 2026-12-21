@@ -19,19 +19,24 @@
 
 % pdfTeX embeds the same bundled TrueType fonts through Unicode subfont maps.
 % CJK metrics and Unicode.sfd are supplied by TeX Live's ctex/zhmetrics stack.
-\ifPDFTeX\n  \pdfmapline{=unisong@Unicode@ <fonts/Simsun.ttc}
+\ifPDFTeX
+  \pdfmapline{=unisong@Unicode@ <fonts/Simsun.ttc}
   \pdfmapline{=unihei@Unicode@ <fonts/SimHei.ttf}
   \pdfmapline{=unikai@Unicode@ <fonts/Kaiti.ttf}
   \input{fonts/report-times-map.tex}
 \else
-  \setCJKmainfont[Path=fonts/,Extension=.ttc]{Simsun}
+  \setCJKmainfont[Path=fonts/,BoldFont=SimHei.ttf]{Simsun.ttc}
   \setCJKsansfont[Path=fonts/,Extension=.ttf]{SimHei}
   \setCJKmonofont[Path=fonts/,Extension=.ttc]{Simsun}
+  \setCJKfamilyfont{zhsong}[Path=fonts/,BoldFont=SimHei.ttf]{Simsun.ttc}
+  \setCJKfamilyfont{zhhei}[Path=fonts/]{SimHei.ttf}
+  \setCJKfamilyfont{zhkai}[Path=fonts/,BoldFont=SimHei.ttf]{Kaiti.ttf}
 \fi
 
 % Prebuilt Times New Roman virtual fonts retain T1 encoding, kerning and
 % standard TeX ligatures. No font conversion is performed during compilation.
-\ifPDFTeX\n\DeclareFontFamily{T1}{reporttimes}{}
+\ifPDFTeX
+\DeclareFontFamily{T1}{reporttimes}{}
 \DeclareFontShape{T1}{reporttimes}{m}{n}{<-> rpttimesr}{}
 \DeclareFontShape{T1}{reporttimes}{b}{n}{<-> rpttimesb}{}
 \DeclareFontShape{T1}{reporttimes}{m}{it}{<-> rpttimesi}{}
@@ -44,11 +49,9 @@
 \DeclareFontShape{T1}{reporttimes}{bx}{it}{<-> ssub * reporttimes/b/it}{}
 \DeclareFontShape{T1}{reporttimes}{bx}{sl}{<-> ssub * reporttimes/b/sl}{}
 \DeclareFontShape{T1}{reporttimes}{bx}{sc}{<-> ssub * reporttimes/b/sc}{}
-\fi
-\ifPDFTeX\renewcommand{\rmdefault}{reporttimes}\fi
+\renewcommand{\rmdefault}{reporttimes}
 \renewcommand{\sfdefault}{reporttimes}
-
-\ifPDFTeX\n\renewcommand{\CJKrmdefault}{reportsong}
+\renewcommand{\CJKrmdefault}{reportsong}
 \renewcommand{\CJKsfdefault}{reporthei}
 \renewcommand{\CJKttdefault}{reportsong}
 \renewcommand{\songti}{\CJKfamily{reportsong}}

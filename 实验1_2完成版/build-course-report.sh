@@ -14,9 +14,9 @@ export VFFONTS="$report_dir/fonts:${VFFONTS:-}"
 
 # Keep temporary files and font caches together; no changes to system TeX.
 export XDG_CACHE_HOME="$report_dir/build-course-report/cache"
-latexmk -norc -pdf \
-  -xelatex='xelatex -no-shell-escape %O %S' \
-  -interaction=nonstopmode -halt-on-error -file-line-error \
-  -outdir=build-course-report course-report.tex
+for pass in 1 2; do
+  xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error -file-line-error \
+    -output-directory=build-course-report course-report.tex
+done
 cp build-course-report/course-report.pdf course-report.pdf
 printf '\nPDF: %s/course-report.pdf\n' "$report_dir"

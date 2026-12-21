@@ -14,17 +14,18 @@
 
 ### 运行实验
 
-安装 Python 依赖：`numpy pandas scikit-learn matplotlib Pillow`。将课程提供的 `Cluster.zip` 解压到 `work/data/Cluster/`，将 `Image_Anomaly_Detection.zip` 解压到 `work/data/Image_Anomaly_Detection/`，确保标签 JSON 与数据目录结构保持原样。然后在仓库根目录运行：
+使用 Python 3.13。将课程提供的 `Cluster.zip` 解压到 `work/data/Cluster/`，将 `Image_Anomaly_Detection.zip` 解压到 `work/data/Image_Anomaly_Detection/`，确保标签 JSON 与数据目录结构保持原样。然后在仓库根目录运行：
 
 ```bash
+python -m pip install -r 实验1_2完成版/requirements.txt
 python 实验1_2完成版/run_experiments.py
 ```
 
-结果默认写入 `work/results/`。报告中的实验一结果为 ARI=1.000、NMI=1.000、轮廓系数=0.659；实验二 hazelnut 与 zipper 的 ROC-AUC 分别为 0.770 和 0.840。
+脚本直接更新 [实验一、二结果](实验1_2完成版/results/)，包括报告使用的图和 `metrics.tex`。查看 [聚类指标](实验1_2完成版/results/task1_metrics.txt)、[异常检测指标](实验1_2完成版/results/task2_metrics.csv) 和 [划分与评估说明](实验1_2完成版/README.md)。
 
 ### 编译报告
 
-报告模板需要 TeX Live 的 `XeLaTeX` 和模板依赖。进入 `实验1_2完成版/` 后运行：
+重跑实验后，使用带有中文和模板依赖的 XeLaTeX 重新生成 PDF。进入 `实验1_2完成版/` 后运行：
 
 ```bash
 ./build-course-report.sh
