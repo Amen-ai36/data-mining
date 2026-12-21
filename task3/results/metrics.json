@@ -1,0 +1,32 @@
+{
+  "data": {
+    "input_rows": 26200,
+    "duplicate_rows_removed": 1,
+    "missing_values_by_indicator": {
+      "wv (m/s)": 1,
+      "max. PAR (µmol/m²/s)": 10,
+      "CO2 (ppm)": 34
+    }
+  },
+  "experiment": {
+    "step_minutes": 10,
+    "history_steps": 12,
+    "indicators_per_step": 21,
+    "train_fraction": 0.8,
+    "test_cutoff": "2020-05-25 13:20:00",
+    "train_windows": 20876,
+    "test_windows": 5177,
+    "excluded_windows": 134,
+    "ridge_alpha": 1.0
+  },
+  "test_metrics_ppm": {
+    "persistence": {
+      "mae": 1.882692679157813,
+      "rmse": 3.4036797344905483
+    },
+    "ridge": {
+      "mae": 1.8366718323158902,
+      "rmse": 3.2684161425008322
+    }
+  }
+}
