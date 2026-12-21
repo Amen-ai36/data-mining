@@ -6,6 +6,12 @@ work/results/
 work/*.txt
 work/try_models.py
 
+# Local predictions and Python caches for tasks 3 and 4
+/task3/results/predictions.csv
+/task3/**/__pycache__/
+/task4/results/predictions.csv
+/task4/**/__pycache__/
+
 # Downloaded installers and generated archive
 downloads/
 
