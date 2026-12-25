@@ -21,3 +21,11 @@ downloads/
 *.aux
 *.log
 *.out
+
+# Local credentials and per-question materials for coursework submission
+*.key
+.env
+.env.*
+__pycache__/
+/extensions/finance_qa/results/runs/
+/report/figures/

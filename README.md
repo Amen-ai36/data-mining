@@ -1,41 +1,40 @@
-# 数据挖掘导论课程大作业
+# 数据挖掘导论 2026 课程大作业
 
-## 实验 1、2
+本分支包含四项必做实验和拓展二企业财务问答。课程报告、分工表和逐题实验材料随作业压缩包提交。
 
-实验一、二包含图像无监督聚类（Cluster）与图像异常检测（Image Anomaly Detection）的实验代码、报告 PDF、LaTeX 工程和运行结果。
+| 任务 | 方法 | 实现与结果 |
+|---|---|---|
+| 一、图像聚类 | 图像特征、PCA、K-means++ 初始化 | [程序](实验1_2完成版/run_experiments.py) · [聚类指标](实验1_2完成版/results/task1_metrics.txt) |
+| 二、图像异常检测 | 单类支持向量机与验证集阈值校准 | [程序](实验1_2完成版/run_experiments.py) · [检测指标](实验1_2完成版/results/task2_metrics.csv) |
+| 三、CO₂ 浓度预测 | 持续性基线与岭回归 | [运行说明](task3/README.md) · [测试结果](task3/results/metrics.json) |
+| 四、甲状腺异常检测 | 近邻距离与隔离森林 | [运行说明](task4/README.md) · [测试结果](task4/results/metrics.json) |
+| 拓展二、企业财务问答 | 本地 Qwen 与 DeepSeek API，基础和扩展检索 | [运行说明](extensions/finance_qa/README.md) · [汇总结果](extensions/finance_qa/results/metrics.json) |
 
-### 目录
+## 准备与运行
 
-- `实验1_2完成版/course-report.pdf`：课程报告（提交前需补充作者和分工信息）
-- `实验1_2完成版/course-report.tex`：LaTeX 报告源文件
-- `实验1_2完成版/run_experiments.py`：完整特征提取、训练、评估脚本
-- `实验1_2完成版/results/`：指标 CSV、文本汇总和图表
-- `实验1_2完成版/styles/`、`fonts/`、`bib/`：报告模板依赖
+在仓库根目录创建 `work/data/`。使用课程提供的数据，解压 `Cluster.zip`、`Image_Anomaly_Detection.zip` 和 `FinanceQA.zip` 至各自同名目录，直接放入 `weather.csv` 与 `thyroid.zip`。以下命令均从仓库根目录执行，各组建议单独建立 Python 环境。
 
-### 运行实验
+任务一和二使用 Python 3.13，保留图像数据的标签 JSON 和目录结构。
 
-使用 Python 3.13。将课程提供的 `Cluster.zip` 解压到 `work/data/Cluster/`，将 `Image_Anomaly_Detection.zip` 解压到 `work/data/Image_Anomaly_Detection/`，确保标签 JSON 与数据目录结构保持原样。然后在仓库根目录运行：
-
-```bash
+```sh
 python -m pip install -r 实验1_2完成版/requirements.txt
-python 实验1_2完成版/run_experiments.py
+python -X utf8 实验1_2完成版/run_experiments.py
 ```
 
-脚本直接更新 [实验一、二结果](实验1_2完成版/results/)，包括报告使用的图和 `metrics.tex`。查看 [聚类指标](实验1_2完成版/results/task1_metrics.txt)、[异常检测指标](实验1_2完成版/results/task2_metrics.csv) 和 [划分与评估说明](实验1_2完成版/README.md)。
+任务三和四可共用 Python 3.12 或 3.13 环境，依赖版本相同。
 
-### 编译报告
-
-重跑实验后，使用带有中文和模板依赖的 XeLaTeX 重新生成 PDF。进入 `实验1_2完成版/` 后运行：
-
-```bash
-./build-course-report.sh
+```sh
+python -m pip install -r task3/requirements.txt
+python -X utf8 task3/run_task3.py
+python -X utf8 task3/plot_results.py
+python -X utf8 task4/run_task4.py
+python -X utf8 task4/plot_results.py
 ```
 
-提交前请在 `course-report.tex` 中替换作者、学号和分工表占位信息。
+拓展二使用 Python 3.12。参见[财务问答说明](extensions/finance_qa/README.md)中的数据准备、模型配置、运行命令和独立评分步骤。线上仅提供代码、提示词和汇总指标。原始数据、密钥、逐题预测和工具记录不在公开仓库中。
 
-## 实验 3、4
+## 核查实验记录
 
-- [实验三 · CO₂ 时间序列预测](task3/README.md) 使用过去 12 个时点的气象指标预测下一时点的 CO₂ 浓度。[实验报告](task3/report/task3_report.pdf)
-- [实验四 · 无监督疾病判断](task4/README.md) 使用正常训练样本拟合近邻模型与隔离森林，评估甲状腺数据的异常检测效果。[实验报告](task4/report/task4_report.pdf)
+在作业压缩包中进入 `代码与结果/`，执行 `python -X utf8 verify_results.py` 即可核对主要指标，只需 Python 3.9 或更高版本的标准库。仅克隆此分支时，须先生成任务三和四的逐条预测，并将提交包中 `代码与结果/extensions/finance_qa/results/runs/` 复制到仓库的 `extensions/finance_qa/results/runs/`，再执行同一命令。
 
-将课程提供的 `weather.csv` 和 `thyroid.zip` 放入仓库根目录下的 `work/data/`，按各实验说明运行。两个实验也支持通过 `--data` 指定文件路径。
+在上述记录与课程缺陷图像齐备后，可在任务三、四的环境中执行 `python -X utf8 report/diagnostics.py`，复算分组结果和配对统计，重建报告的三张分析图。该脚本不调用语言模型。
